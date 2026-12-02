@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual do Usuário — Publicador LinkedIn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-canvas: #faf7f2;
+      --bg-card: #ffffff;
+      --bg-subtle: #f4f0e8;
+      --border: #e6dfd4;
+      --border-strong: #d5ccbe;
+      --text-primary: #1d1b18;
+      --text-secondary: #5f5950;
+      --text-muted: #8a8378;
+      --accent: #185a99;
+      --accent-hover: #104578;
+      --accent-tint: #eef4fa;
+      --success-bg: #eef7f1;
+      --success-border: #c4e3cf;
+      --success-text: #1c5d37;
+      --amber-bg: #fdf6e8;
+      --amber-border: #ead8b2;
+      --amber-text: #6b4e18;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --shadow-card: 0 1px 2px rgba(29, 27, 24, 0.04), 0 6px 20px rgba(29, 27, 24, 0.04);
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 24px 72px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid rgba(230, 223, 212, 0.8);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 42px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: var(--accent-tint);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.2vw, 3rem);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero p {
+      margin: 0 0 22px;
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .quick-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Step cards */
+    .steps-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .step-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      align-items: stretch;
+    }
+
+    .step-card.is-reversed .step-visual {
+      order: 2;
+    }
+
+    .step-visual {
+      background-color: #faf7f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      border-right: 1px solid var(--border);
+    }
+
+    .step-card.is-reversed .step-visual {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    .step-visual img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid rgba(230, 223, 212, 0.7);
+    }
+
+    .step-content {
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .step-content h2 {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .step-content p {
+      margin: 0 0 12px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    .step-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .step-list li {
+      margin-bottom: 6px;
+    }
+
+    .tip-box {
+      margin-top: 14px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-tint);
+      color: #16487a;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Extra sections */
+    .section-title {
+      margin: 48px 0 18px;
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+
+    .section-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .info-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .info-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .info-card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .info-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .faq-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14.5px;
+      color: var(--text-primary);
+    }
+
+    .faq-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Security banner */
+    .security-banner {
+      margin-top: 32px;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .security-banner h3 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+    }
+
+    .security-banner p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    /* Footer CTA */
+    .footer-cta {
+      margin-top: 44px;
+      text-align: center;
+      padding: 32px 24px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .footer-cta h2 {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      font-weight: 400;
+    }
+
+    .footer-cta p {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 780px) {
+      .step-card,
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .step-card.is-reversed .step-visual {
+        order: 0;
+      }
+
+      .step-visual,
+      .step-card.is-reversed .step-visual {
+        border-right: none;
+        border-left: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff;
+      }
+
+      .topbar-actions,
+      .footer-cta .btn-primary {
+        display: none !important;
+      }
+
+      .step-card,
+      .info-card,
+      .faq-item {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Barra superior -->
+    <header class="topbar">
+      <a href="./index.html" class="topbar-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        Publicador LinkedIn &middot; Manual do Usuário
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="btn-outline" onclick="window.print()">Salvar em PDF / Imprimir</button>
+        <a href="./index.html" class="btn-primary">Abrir o Publicador &rarr;</a>
+      </div>
+    </header>
+
+    <!-- Apresentação -->
+    <section class="hero">
+      <span class="hero-eyebrow">Guia Rápido Ilustrado</span>
+      <h1>Do rascunho ao <em>post publicado</em> em 4 passos.</h1>
+      <p>
+        Um espaço calmo e direto para transformar ideias em posts profissionais no LinkedIn,
+        com ajuda de Inteligência Artificial, anexo de diplomas e certificados e prévia em tempo real.
+      </p>
+      <div class="quick-pills">
+        <span class="quick-pill">100% online no navegador</span>
+        <span class="quick-pill">Login oficial e seguro do LinkedIn</span>
+        <span class="quick-pill">Anexo de PDFs, diplomas e fotos</span>
+        <span class="quick-pill">IA integrada para escrever e revisar</span>
+      </div>
+    </section>
+
+    <!-- Passo a passo ilustrado -->
+    <main class="steps-stack">
+      <!-- Passo 1 -->
+      <article class="step-card">
+        <div class="step-visual">
+          <img src="./manual-assets/step1-conectar.jpg" alt="Ilustração mostrando a conexão segura da conta do LinkedIn em 1 clique" />
+        </div>
+        <div class="step-content">
+          <div class="step-badge"><span class="step-number">1</span> Conectar sua conta</div>
+          <h2>Entre com o seu LinkedIn em 1 clique</h2>
+          <p>
+            No canto superior direito da tela, clique em <strong>Conectar LinkedIn</strong>.
+            Você será levado para a tela oficial do próprio LinkedIn para autorizar o envio de publicações.
+          </p>
+          <ul class="step-list">
+            <li>Sua foto e seu nome aparecem automaticamente na <strong>Prévia</strong>.</li>
+            <li>Cada pessoa que acessa o link conecta na <strong>própria conta</strong> — ninguém vê ou acessa o perfil dos outros.</li>
+            <li>Para sair quando quiser, clique em <strong>Desconectar</strong> no topo.</li>
+          </ul>
+          <div class="tip-box">
+            <strong>Dica:</strong> Se você já começou a escrever antes de conectar, fique tranquilo — seu rascunho fica salvo automaticamente no navegador.
+          </div>
+        </div>
+      </article>
+
+      <!-- Passo 2 -->
+      <article class="step-card is-reversed">
+        <div class="step-visual">
+          <img src="./manual-assets/step2-ia.jpg" alt="Ilustração mostrando uma ideia virando um post completo com Inteligência Artificial" />
+        </div>
+        <div class="step-content">
+          <div class="step-badge"><span class="step-number">2</span> Escrever com IA (ou manualmente)</div>
+          <h2>Transforme uma ideia curta em um post pronto</h2>
+          <p>
+            No quadro <strong>1 · Comece por uma ideia</strong>, escreva em uma frase sobre o que você quer falar
+            (por exemplo: <em>"concluí minha certificação em gestão de projetos"</em>) e clique em <strong>Escrever com IA</strong>.
+          </p>
+          <ul class="step-list">
+            <li>O texto gerado aparece pronto para editar no quadro <strong>2 · Seu post</strong> (limite de 3.000 caracteres).</li>
+            <li>Use os botões abaixo do texto para ajustar com 1 clique: <strong>Melhorar escrita</strong>, <strong>Tom profissional</strong>, <strong>Tom pessoal</strong> e <strong>Sugerir hashtags</strong>.</li>
+            <li>Prefere escrever tudo do seu jeito? Basta digitar direto no campo <strong>2 · Seu post</strong>!</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- Passo 3 -->
+      <article class="step-card">
+        <div class="step-visual">
+          <img src="./manual-assets/step3-anexar.jpg" alt="Ilustração mostrando diplomas em PDF e imagens sendo anexados ao post" />
+        </div>
+        <div class="step-content">
+          <div class="step-badge"><span class="step-number">3</span> Anexar diplomas, certificações ou fotos</div>
+          <h2>Mostre suas conquistas direto no feed</h2>
+          <p>
+            Abaixo do editor de texto, clique ou arraste seus arquivos para a área de <strong>Anexos</strong>.
+            Você pode compartilhar diplomas, certificados de cursos, apresentações ou fotos.
+          </p>
+          <ul class="step-list">
+            <li><strong>Documentos (PDF, DOC, DOCX, PPT, PPTX):</strong> anexe 1 documento por post. Você pode editar o <strong>Título</strong> exibido no carrossel do LinkedIn!</li>
+            <li><strong>Imagens (PNG, JPG, WEBP, GIF):</strong> anexe de 1 até 20 fotos no mesmo post (o LinkedIn monta a grade automaticamente).</li>
+            <li><strong>Tamanho máximo:</strong> até 5 MB por arquivo.</li>
+          </ul>
+          <div class="tip-box">
+            <strong>Regra do LinkedIn:</strong> cada publicação aceita <strong>1 documento PDF/DOC/PPT</strong> <em>ou</em> <strong>imagens</strong> (não é possível misturar PDF e fotos no mesmo post).
+          </div>
+        </div>
+      </article>
+
+      <!-- Passo 4 -->
+      <article class="step-card is-reversed">
+        <div class="step-visual">
+          <img src="./manual-assets/step4-publicar.jpg" alt="Ilustração mostrando a prévia do post e o botão de publicação direta no LinkedIn" />
+        </div>
+        <div class="step-content">
+          <div class="step-badge"><span class="step-number">4</span> Revisar a prévia e publicar</div>
+          <h2>Veja exatamente como vai ficar antes de postar</h2>
+          <p>
+            Na coluna da direita (<strong>3 · Prévia</strong>), você acompanha ao vivo como seu texto, suas <code>#hashtags</code>
+            e seu diploma ou fotos vão aparecer no LinkedIn.
+          </p>
+          <ul class="step-list">
+            <li>Escolha quem pode ver a publicação no seletor ao lado de <strong>3 · Prévia</strong>: <strong>Público</strong> ou somente <strong>Conexões</strong>.</li>
+            <li>Clique em <strong>Publicar no LinkedIn</strong> e aguarde a confirmação verde.</li>
+            <li>Clique em <strong>Ver no LinkedIn ↗</strong> para abrir seu post publicado na hora!</li>
+          </ul>
+        </div>
+      </article>
+    </main>
+
+    <!-- Recursos úteis -->
+    <h2 class="section-title">Recursos extras para o seu <em>dia a dia</em></h2>
+    <section class="info-grid">
+      <div class="info-card">
+        <div class="info-icon" aria-hidden="true">🏠</div>
+        <h3>Botão Home (Limpar tudo)</h3>
+        <p>
+          Quer começar outro post do zero? Clique em <strong>Home</strong> no canto superior esquerdo para apagar ideia,
+          texto e anexos sem desconectar sua conta do LinkedIn.
+        </p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon" aria-hidden="true">💾</div>
+        <h3>Rascunho automático</h3>
+        <p>
+          Tudo o que você digita fica salvo localmente no seu navegador. Se fechar a aba sem querer ou for conectar o LinkedIn, seu texto continua lá.
+        </p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon" aria-hidden="true">✨</div>
+        <h3>Texto limpo para o LinkedIn</h3>
+        <p>
+          O sistema ajusta automaticamente parênteses, colchetes e formatação especial para que seu texto nunca seja cortado pela API do LinkedIn.
+        </p>
+      </div>
+    </section>
+
+    <!-- Privacidade -->
+    <section class="security-banner">
+      <h3>🔒 Privacidade e segurança da sua conta</h3>
+      <p>
+        O Publicador usa o login oficial do LinkedIn (OAuth 2.0). Sua senha nunca passa por este site,
+        sua sessão fica criptografada apenas no seu próprio navegador e o aplicativo só publica quando
+        você clica no botão <strong>Publicar no LinkedIn</strong>.
+      </p>
+    </section>
+
+    <!-- Dúvidas Frequentes -->
+    <h2 class="section-title">Dúvidas <em>frequentes</em></h2>
+    <section class="faq-list">
+      <div class="faq-item">
+        <strong>Posso compartilhar este site com amigos e colegas de trabalho?</strong>
+        <p>Sim! Basta enviar o link <strong>https://publicador-lucas-brum.netlify.app</strong>. Cada pessoa faz login na própria conta do LinkedIn com total privacidade.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Por que não consigo anexar um PDF e uma foto juntos?</strong>
+        <p>Essa é uma regra da própria plataforma do LinkedIn: cada post aceita ou 1 documento (PDF/DOC/PPT) ou de 1 a 20 imagens.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Meu diploma em PDF tem mais de 5 MB. O que fazer?</strong>
+        <p>Reduza o tamanho do PDF em um compressor gratuito (ou salve o certificado como imagem JPG/PNG) para ficar abaixo de 5 MB antes de anexar.</p>
+      </div>
+      <div class="faq-item">
+        <strong>Posso testar sem mostrar para todo mundo?</strong>
+        <p>Sim! Antes de clicar em <strong>Publicar no LinkedIn</strong>, troque a visibilidade de <strong>Público</strong> para <strong>Conexões</strong> no topo do cartão de Prévia (e você também pode apagar o post de teste depois direto no LinkedIn).</p>
+      </div>
+    </section>
+
+    <!-- CTA Final -->
+    <footer class="footer-cta">
+      <h2>Pronto para publicar seu próximo post?</h2>
+      <p>Abra o Publicador, conecte sua conta do LinkedIn e compartilhe suas conquistas com facilidade.</p>
+      <a href="./index.html" class="btn-primary">Ir para o Publicador LinkedIn &rarr;</a>
+    </footer>
+  </div>
+</body>
+</html>
