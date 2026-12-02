@@ -1,0 +1,13 @@
+{
+  "name": "linkedin-publisher",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Aplicativo web para criar e publicar posts com anexos (diplomas, certificados, imagens e PDFs) diretamente no LinkedIn.",
+  "scripts": {
+    "dev": "npx netlify dev"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

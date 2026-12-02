@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publicador LinkedIn — Do rascunho ao post publicado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Barra superior discreta de conexão com o LinkedIn -->
+    <header class="topbar" aria-label="Status da conta do LinkedIn">
+      <div class="topbar-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">Publicador LinkedIn</span>
+      </div>
+
+      <div class="account-bar" id="accountBar">
+        <div class="account-status" id="accountStatus">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">Verificando conexão...</span>
+        </div>
+        <a href="/api/auth/login" class="btn-connect" id="connectBtn" hidden>
+          <svg class="li-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+          </svg>
+          Conectar LinkedIn
+        </a>
+        <button type="button" class="btn-disconnect" id="disconnectBtn" hidden>Desconectar</button>
+      </div>
+    </header>
+
+    <!-- Aviso de configuração inicial (aparece somente se faltarem variáveis no Netlify) -->
+    <div class="setup-banner" id="setupBanner" hidden>
+      <div class="setup-banner-content">
+        <strong>Configuração pendente no servidor:</strong>
+        adicione <code>LINKEDIN_CLIENT_ID</code>, <code>LINKEDIN_CLIENT_SECRET</code> e <code>SESSION_SECRET</code> nas variáveis de ambiente da Netlify para ativar o login e a publicação real. Você já pode testar o editor, anexos e prévia normalmente.
+      </div>
+    </div>
+
+    <!-- Layout principal em duas colunas fiel ao layout de referência -->
+    <main class="workspace-grid">
+      <!-- COLUNA ESQUERDA: Editor -->
+      <section class="editor-column">
+        <h1 class="hero-title">
+          Do rascunho ao <em class="hero-accent">post publicado</em>.
+        </h1>
+
+        <!-- Seção 1: Ideia / Assistente de IA opcional -->
+        <div class="card idea-card" id="ideaCard">
+          <div class="section-header-row">
+            <label class="section-label" for="ideaInput">1 &middot; COMECE POR UMA IDEIA</label>
+            <span class="optional-tag" id="aiOptionalTag" hidden>IA opcional</span>
+          </div>
+
+          <textarea
+            id="ideaInput"
+            class="field-textarea idea-textarea"
+            rows="3"
+            placeholder="Ex.: o que aprendi liderando meu primeiro projeto remoto"
+          ></textarea>
+
+          <div class="idea-actions">
+            <button type="button" class="btn-primary-soft" id="generateDraftBtn" disabled>
+              Escrever com IA
+            </button>
+            <span class="ai-hint" id="aiHint" hidden>
+              Configure <code>GEMINI_API_KEY</code> ou <code>OPENAI_API_KEY</code> para ativar a IA.
+            </span>
+          </div>
+        </div>
+
+        <!-- Seção 2: Seu Post -->
+        <div class="post-section">
+          <div class="section-header-row">
+            <label class="section-label" for="postInput">2 &middot; SEU POST</label>
+            <span class="char-counter" id="charCounter">0 / 3000</span>
+          </div>
+
+          <textarea
+            id="postInput"
+            class="field-textarea post-textarea"
+            maxlength="3000"
+            rows="11"
+            placeholder="Escreva aqui, ou peça um rascunho à IA acima."
+          ></textarea>
+
+          <!-- Pílulas de refinamento com IA -->
+          <div class="pill-row" id="aiPills" aria-label="Ações rápidas de escrita">
+            <button type="button" class="action-pill" data-ai-action="improve">Melhorar escrita</button>
+            <button type="button" class="action-pill" data-ai-action="professional">Tom profissional</button>
+            <button type="button" class="action-pill" data-ai-action="personal">Tom pessoal</button>
+            <button type="button" class="action-pill" data-ai-action="hashtags">Sugerir hashtags</button>
+          </div>
+        </div>
+
+        <!-- Campo de Anexos: Diplomas, Certificados, PDFs e Imagens -->
+        <div class="attachments-section">
+          <div class="section-header-row">
+            <span class="section-label">ANEXOS &middot; DIPLOMAS, CERTIFICAÇÕES E IMAGENS</span>
+            <span class="attachments-rule" id="attachmentsRule">1 PDF/DOC/PPT ou até 20 imagens</span>
+          </div>
+
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Anexar diplomas, certificações ou imagens">
+            <input
+              type="file"
+              id="fileInput"
+              hidden
+              multiple
+              accept=".pdf,.doc,.docx,.ppt,.pptx,image/png,image/jpeg,image/webp,image/gif"
+            />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+              </svg>
+            </div>
+            <div class="dropzone-copy">
+              <p class="dropzone-title">Arraste seus arquivos aqui ou <span class="dropzone-link">escolha do dispositivo</span></p>
+              <p class="dropzone-sub">Diplomas e certificações em PDF, DOC, PPT ou imagens (PNG, JPG, WEBP) &middot; até <span id="maxFileSizeLabel">5</span> MB por arquivo</p>
+            </div>
+          </div>
+
+          <!-- Lista de anexos adicionados -->
+          <div class="attachment-list" id="attachmentList" hidden></div>
+        </div>
+      </section>
+
+      <!-- COLUNA DIREITA: Prévia + Botão Publicar -->
+      <aside class="preview-column">
+        <div class="preview-sticky">
+          <div class="section-header-row preview-header-row">
+            <span class="section-label">3 &middot; PRÉVIA</span>
+            <label class="visibility-picker" aria-label="Visibilidade da publicação">
+              <select id="visibilitySelect" class="visibility-select">
+                <option value="PUBLIC">Público</option>
+                <option value="CONNECTIONS">Conexões</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- Card de Prévia estilo LinkedIn -->
+          <article class="card preview-card" aria-label="Prévia do post no LinkedIn">
+            <div class="preview-author">
+              <div class="preview-avatar" id="previewAvatar">
+                <img id="previewAvatarImg" alt="" hidden />
+                <span id="previewAvatarFallback">LI</span>
+              </div>
+              <div class="preview-meta">
+                <div class="preview-name" id="previewName">Sua conta do LinkedIn</div>
+                <div class="preview-sub" id="previewSub">Agora &middot; Público</div>
+              </div>
+            </div>
+
+            <div class="preview-body is-placeholder" id="previewBody">Seu post aparece aqui.</div>
+
+            <!-- Prévia ao vivo do anexo (Documento PDF ou Imagens) -->
+            <div class="preview-media" id="previewMedia" hidden></div>
+          </article>
+
+          <button type="button" class="btn-publish" id="publishBtn" disabled>
+            Publicar no LinkedIn
+          </button>
+
+          <p class="publish-helper" id="publishHelper">
+            Conecte sua conta do LinkedIn no topo para publicar diretamente.
+          </p>
+
+          <!-- Confirmação de publicação realizada -->
+          <div class="success-card" id="successCard" hidden>
+            <div class="success-head">
+              <span class="success-check" aria-hidden="true">✓</span>
+              <div>
+                <strong>Publicado no LinkedIn!</strong>
+                <p>Sua publicação já foi enviada para o seu perfil.</p>
+              </div>
+            </div>
+            <div class="success-actions">
+              <a id="successPostLink" href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" class="btn-success-link">
+                Ver no LinkedIn ↗
+              </a>
+              <button type="button" class="btn-success-reset" id="newPostBtn">Novo rascunho</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Notificação Toast -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script defer src="./app.js"></script>
+</body>
+</html>
