@@ -92,8 +92,8 @@ async function generateWithGemini({ apiKey, model, userPrompt }) {
   throw new Error(errors[0] || "Falha desconhecida ao consultar o Gemini.");
 }
 
-async function generateWithOpenAI({ apiKey, model, userPrompt }) {
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
+async function generateWithOpenAICompatible({ endpoint, apiKey, model, userPrompt, label }) {
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -111,7 +111,7 @@ async function generateWithOpenAI({ apiKey, model, userPrompt }) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data?.error?.message || `OpenAI HTTP ${res.status}`);
+    throw new Error(data?.error?.message || `${label} HTTP ${res.status}`);
   }
 
   const text = (data?.choices?.[0]?.message?.content || "").trim();
@@ -129,7 +129,7 @@ export default async function handler(req) {
     return json(
       {
         error:
-          "Assistente de IA não configurado. Defina GEMINI_API_KEY ou OPENAI_API_KEY nas variáveis de ambiente da Netlify se desejar usar este recurso opcional.",
+          "Assistente de IA não configurado. Defina GROQ_API_KEY, GEMINI_API_KEY ou OPENAI_API_KEY nas variáveis de ambiente da Netlify.",
       },
       503
     );
@@ -161,10 +161,26 @@ export default async function handler(req) {
   }
 
   try {
-    const text =
-      ai.provider === "gemini"
-        ? await generateWithGemini({ apiKey: ai.apiKey, model: ai.model, userPrompt })
-        : await generateWithOpenAI({ apiKey: ai.apiKey, model: ai.model, userPrompt });
+    let text;
+    if (ai.provider === "groq") {
+      text = await generateWithOpenAICompatible({
+        endpoint: "https://api.groq.com/openai/v1/chat/completions",
+        apiKey: ai.apiKey,
+        model: ai.model,
+        userPrompt,
+        label: "Groq",
+      });
+    } else if (ai.provider === "gemini") {
+      text = await generateWithGemini({ apiKey: ai.apiKey, model: ai.model, userPrompt });
+    } else {
+      text = await generateWithOpenAICompatible({
+        endpoint: "https://api.openai.com/v1/chat/completions",
+        apiKey: ai.apiKey,
+        model: ai.model,
+        userPrompt,
+        label: "OpenAI",
+      });
+    }
 
     return json({ ok: true, text: text.slice(0, 3000) });
   } catch (err) {

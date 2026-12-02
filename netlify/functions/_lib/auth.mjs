@@ -23,8 +23,18 @@ export function getLinkedInConfig(req) {
 }
 
 export function getAiConfig() {
+  const groqKey = (process.env.GROQ_API_KEY || "").trim();
   const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
   const openaiKey = (process.env.OPENAI_API_KEY || "").trim();
+
+  if (groqKey) {
+    return {
+      enabled: true,
+      provider: "groq",
+      apiKey: groqKey,
+      model: (process.env.GROQ_MODEL || "llama-3.3-70b-versatile").trim(),
+    };
+  }
 
   if (geminiKey) {
     return {
