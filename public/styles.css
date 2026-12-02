@@ -58,6 +58,40 @@ body {
   border-bottom: 1px solid rgba(230, 223, 212, 0.7);
 }
 
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-home:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+.home-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
 .topbar-brand {
   display: flex;
   align-items: center;

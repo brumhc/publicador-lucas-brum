@@ -20,6 +20,7 @@ const state = {
 
 // DOM elements
 const els = {
+  homeBtn: document.getElementById("homeBtn"),
   statusDot: document.getElementById("statusDot"),
   statusText: document.getElementById("statusText"),
   connectBtn: document.getElementById("connectBtn"),
@@ -720,15 +721,35 @@ els.dropzone.addEventListener("drop", (e) => {
 els.disconnectBtn.addEventListener("click", logout);
 els.publishBtn.addEventListener("click", publishPost);
 
-els.newPostBtn.addEventListener("click", () => {
+function resetWorkspace(notify = false) {
+  const hadContent = Boolean(
+    els.ideaInput.value.trim() ||
+      els.postInput.value.trim() ||
+      state.attachments.length > 0 ||
+      !els.successCard.hidden
+  );
+
   els.ideaInput.value = "";
   els.postInput.value = "";
+  els.visibilitySelect.value = "PUBLIC";
   clearAttachments();
-  saveDraft();
+  try {
+    localStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
   els.successCard.hidden = true;
   updateControlsState();
-  els.postInput.focus();
-});
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  els.ideaInput.focus();
+
+  if (notify && hadContent) {
+    showToast("Rascunho e anexos limpos. Pronto para um novo post!", "info");
+  }
+}
+
+els.homeBtn.addEventListener("click", () => resetWorkspace(true));
+els.newPostBtn.addEventListener("click", () => resetWorkspace(false));
 
 // ---------- Init ----------
 

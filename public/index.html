@@ -16,9 +16,24 @@
   <div class="page-shell">
     <!-- Barra superior discreta de conexão com o LinkedIn -->
     <header class="topbar" aria-label="Status da conta do LinkedIn">
-      <div class="topbar-brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span class="brand-name">Publicador LinkedIn</span>
+      <div class="topbar-left">
+        <button
+          type="button"
+          class="btn-home"
+          id="homeBtn"
+          title="Voltar ao início e limpar rascunho e anexos"
+        >
+          <svg class="home-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-5.5h3V21h4a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          Home
+        </button>
+
+        <div class="topbar-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name">Publicador LinkedIn</span>
+        </div>
       </div>
 
       <div class="account-bar" id="accountBar">

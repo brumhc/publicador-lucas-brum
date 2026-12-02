@@ -178,6 +178,14 @@ async function generateWithOpenAICompatible({ endpoint, apiKey, model, userPromp
   return text;
 }
 
+function sanitizeLinkedInText(raw) {
+  return String(raw || "")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .trim()
+    .slice(0, 3000);
+}
+
 export default async function handler(req) {
   if (req.method !== "POST") {
     return json({ error: "Método não permitido." }, 405);
@@ -267,7 +275,7 @@ export default async function handler(req) {
       });
     }
 
-    return json({ ok: true, text: text.slice(0, 3000) });
+    return json({ ok: true, text: sanitizeLinkedInText(text) });
   } catch (err) {
     return json({ error: `Erro ao gerar texto com IA: ${err.message}` }, 502);
   }
