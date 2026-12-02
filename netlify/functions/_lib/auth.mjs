@@ -23,18 +23,30 @@ export function getLinkedInConfig(req) {
 }
 
 export function getAiConfig() {
-  const githubModelsToken = (process.env.GITHUB_MODELS_TOKEN || "").trim();
+  const cohereKey = (process.env.COHERE_API_KEY || "").trim();
+  const cfAccountId = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
+  const cfToken = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
   const openrouterKey = (process.env.OPENROUTER_API_KEY || "").trim();
   const groqKey = (process.env.GROQ_API_KEY || "").trim();
   const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
   const openaiKey = (process.env.OPENAI_API_KEY || "").trim();
 
-  if (githubModelsToken) {
+  if (cohereKey) {
     return {
       enabled: true,
-      provider: "github",
-      apiKey: githubModelsToken,
-      model: (process.env.GITHUB_MODELS_MODEL || "openai/gpt-4o-mini").trim(),
+      provider: "cohere",
+      apiKey: cohereKey,
+      model: (process.env.COHERE_MODEL || "command-a-03-2025").trim(),
+    };
+  }
+
+  if (cfAccountId && cfToken) {
+    return {
+      enabled: true,
+      provider: "cloudflare",
+      accountId: cfAccountId,
+      apiKey: cfToken,
+      model: (process.env.CLOUDFLARE_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast").trim(),
     };
   }
 

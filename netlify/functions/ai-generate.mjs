@@ -92,6 +92,47 @@ async function generateWithGemini({ apiKey, model, userPrompt }) {
   throw new Error(errors[0] || "Falha desconhecida ao consultar o Gemini.");
 }
 
+async function generateWithCohere({ apiKey, model, userPrompt }) {
+  const candidateModels = [...new Set([model, "command-a-03-2025", "command-r-08-2024"])];
+  const errors = [];
+
+  for (const candidate of candidateModels) {
+    const res = await fetch("https://api.cohere.com/v2/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: candidate,
+        temperature: 0.7,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: userPrompt },
+        ],
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      const content = data?.message?.content;
+      const text = (
+        Array.isArray(content)
+          ? content.map((p) => p?.text || "").join("")
+          : String(content || "")
+      ).trim();
+      if (!text) throw new Error("A IA retornou uma resposta vazia.");
+      return text;
+    }
+
+    errors.push(data?.message || `Cohere HTTP ${res.status}`);
+    if (res.status !== 404) break;
+  }
+
+  throw new Error(errors[0] || "Falha ao consultar a Cohere.");
+}
+
 async function generateWithOpenAICompatible({ endpoint, apiKey, model, userPrompt, label, extraHeaders = {} }) {
   const res = await fetch(endpoint, {
     method: "POST",
@@ -180,17 +221,19 @@ export default async function handler(req) {
 
   try {
     let text;
-    if (ai.provider === "github") {
-      text = await generateWithOpenAICompatible({
-        endpoint: "https://models.github.ai/inference/chat/completions",
+    if (ai.provider === "cohere") {
+      text = await generateWithCohere({
         apiKey: ai.apiKey,
         model: ai.model,
         userPrompt,
-        label: "GitHub Models",
-        extraHeaders: {
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-        },
+      });
+    } else if (ai.provider === "cloudflare") {
+      text = await generateWithOpenAICompatible({
+        endpoint: `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(ai.accountId)}/ai/v1/chat/completions`,
+        apiKey: ai.apiKey,
+        model: ai.model,
+        userPrompt,
+        label: "Cloudflare Workers AI",
       });
     } else if (ai.provider === "openrouter") {
       text = await generateWithOpenAICompatible({
