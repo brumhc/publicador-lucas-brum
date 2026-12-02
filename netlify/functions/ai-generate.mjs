@@ -57,36 +57,20 @@ async function callGeminiEndpoint({ endpoint, headers, userPrompt }) {
 }
 
 async function generateWithGemini({ apiKey, model, userPrompt }) {
-  const isVertexExpressKey = apiKey.startsWith("AQ.");
-
-  const attempts = isVertexExpressKey
-    ? [
-        {
-          endpoint: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          headers: { "Content-Type": "application/json" },
-        },
-        {
-          endpoint: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-        },
-      ]
-    : [
-        {
-          endpoint: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-        },
-      ];
-
+  const candidateModels = [...new Set([model, "gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"])];
   const errors = [];
 
-  for (const attempt of attempts) {
-    const result = await callGeminiEndpoint({ ...attempt, userPrompt });
+  for (const candidate of candidateModels) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate)}:generateContent`;
+    const result = await callGeminiEndpoint({
+      endpoint,
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      userPrompt,
+    });
+
     if (result.ok) {
       const text = (result.data?.candidates?.[0]?.content?.parts || [])
         .map((p) => p.text || "")
@@ -95,7 +79,14 @@ async function generateWithGemini({ apiKey, model, userPrompt }) {
       if (!text) throw new Error("A IA retornou uma resposta vazia.");
       return text;
     }
-    errors.push(result.data?.error?.message || `Gemini HTTP ${result.status}`);
+
+    const msg = result.data?.error?.message || `Gemini HTTP ${result.status}`;
+    errors.push(`${candidate}: ${msg}`);
+
+    // If the error is auth/permission/quota (not model-not-found), stop immediately and report it clearly
+    if (result.status !== 404 && result.status !== 400) {
+      break;
+    }
   }
 
   throw new Error(errors[0] || "Falha desconhecida ao consultar o Gemini.");
