@@ -97,6 +97,7 @@ async function generateWithOpenAICompatible({ endpoint, apiKey, model, userPromp
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Accept: "application/json",
       Authorization: `Bearer ${apiKey}`,
       ...extraHeaders,
     },
@@ -110,13 +111,29 @@ async function generateWithOpenAICompatible({ endpoint, apiKey, model, userPromp
     }),
   });
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data?.error?.message || `${label} HTTP ${res.status}`);
+  const rawText = await res.text().catch(() => "");
+  let data = {};
+  try {
+    data = rawText ? JSON.parse(rawText) : {};
+  } catch {
+    data = {};
   }
 
-  const text = (data?.choices?.[0]?.message?.content || "").trim();
-  if (!text) throw new Error("A IA retornou uma resposta vazia.");
+  if (!res.ok) {
+    const detail = data?.error?.message || data?.message || rawText.slice(0, 180) || `${label} HTTP ${res.status}`;
+    throw new Error(detail);
+  }
+
+  const content = data?.choices?.[0]?.message?.content;
+  const text = (
+    Array.isArray(content)
+      ? content.map((part) => (typeof part === "string" ? part : part?.text || "")).join("")
+      : String(content || "")
+  ).trim();
+
+  if (!text) {
+    throw new Error(`${label} retornou resposta vazia (HTTP ${res.status}).`);
+  }
   return text;
 }
 
@@ -170,6 +187,10 @@ export default async function handler(req) {
         model: ai.model,
         userPrompt,
         label: "GitHub Models",
+        extraHeaders: {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
       });
     } else if (ai.provider === "openrouter") {
       text = await generateWithOpenAICompatible({
