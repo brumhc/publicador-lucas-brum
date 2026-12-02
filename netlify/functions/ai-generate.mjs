@@ -83,7 +83,7 @@ async function generateWithGemini({ apiKey, model, userPrompt }) {
         },
       ];
 
-  let lastError = "Falha desconhecida ao consultar o Gemini.";
+  const errors = [];
 
   for (const attempt of attempts) {
     const result = await callGeminiEndpoint({ ...attempt, userPrompt });
@@ -95,10 +95,10 @@ async function generateWithGemini({ apiKey, model, userPrompt }) {
       if (!text) throw new Error("A IA retornou uma resposta vazia.");
       return text;
     }
-    lastError = result.data?.error?.message || `Gemini HTTP ${result.status}`;
+    errors.push(result.data?.error?.message || `Gemini HTTP ${result.status}`);
   }
 
-  throw new Error(lastError);
+  throw new Error(errors[0] || "Falha desconhecida ao consultar o Gemini.");
 }
 
 async function generateWithOpenAI({ apiKey, model, userPrompt }) {
