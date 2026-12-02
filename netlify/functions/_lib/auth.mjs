@@ -23,9 +23,29 @@ export function getLinkedInConfig(req) {
 }
 
 export function getAiConfig() {
+  const githubModelsToken = (process.env.GITHUB_MODELS_TOKEN || "").trim();
+  const openrouterKey = (process.env.OPENROUTER_API_KEY || "").trim();
   const groqKey = (process.env.GROQ_API_KEY || "").trim();
   const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
   const openaiKey = (process.env.OPENAI_API_KEY || "").trim();
+
+  if (githubModelsToken) {
+    return {
+      enabled: true,
+      provider: "github",
+      apiKey: githubModelsToken,
+      model: (process.env.GITHUB_MODELS_MODEL || "openai/gpt-4o-mini").trim(),
+    };
+  }
+
+  if (openrouterKey) {
+    return {
+      enabled: true,
+      provider: "openrouter",
+      apiKey: openrouterKey,
+      model: (process.env.OPENROUTER_MODEL || "openrouter/free").trim(),
+    };
+  }
 
   if (groqKey) {
     return {

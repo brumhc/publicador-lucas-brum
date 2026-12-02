@@ -92,12 +92,13 @@ async function generateWithGemini({ apiKey, model, userPrompt }) {
   throw new Error(errors[0] || "Falha desconhecida ao consultar o Gemini.");
 }
 
-async function generateWithOpenAICompatible({ endpoint, apiKey, model, userPrompt, label }) {
+async function generateWithOpenAICompatible({ endpoint, apiKey, model, userPrompt, label, extraHeaders = {} }) {
   const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
+      ...extraHeaders,
     },
     body: JSON.stringify({
       model,
@@ -129,7 +130,7 @@ export default async function handler(req) {
     return json(
       {
         error:
-          "Assistente de IA não configurado. Defina GROQ_API_KEY, GEMINI_API_KEY ou OPENAI_API_KEY nas variáveis de ambiente da Netlify.",
+          "Assistente de IA não configurado. Defina GITHUB_MODELS_TOKEN, OPENROUTER_API_KEY, GROQ_API_KEY, GEMINI_API_KEY ou OPENAI_API_KEY na Netlify.",
       },
       503
     );
@@ -162,7 +163,27 @@ export default async function handler(req) {
 
   try {
     let text;
-    if (ai.provider === "groq") {
+    if (ai.provider === "github") {
+      text = await generateWithOpenAICompatible({
+        endpoint: "https://models.github.ai/inference/chat/completions",
+        apiKey: ai.apiKey,
+        model: ai.model,
+        userPrompt,
+        label: "GitHub Models",
+      });
+    } else if (ai.provider === "openrouter") {
+      text = await generateWithOpenAICompatible({
+        endpoint: "https://openrouter.ai/api/v1/chat/completions",
+        apiKey: ai.apiKey,
+        model: ai.model,
+        userPrompt,
+        label: "OpenRouter",
+        extraHeaders: {
+          "HTTP-Referer": "https://publicador-lucas-brum.netlify.app",
+          "X-Title": "Publicador LinkedIn",
+        },
+      });
+    } else if (ai.provider === "groq") {
       text = await generateWithOpenAICompatible({
         endpoint: "https://api.groq.com/openai/v1/chat/completions",
         apiKey: ai.apiKey,
