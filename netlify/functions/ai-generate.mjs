@@ -31,14 +31,10 @@ function buildUserPrompt({ action, idea, draft, attachmentNames }) {
   }
 }
 
-async function generateWithGemini({ apiKey, model, userPrompt }) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+async function callGeminiEndpoint({ endpoint, headers, userPrompt }) {
   const res = await fetch(endpoint, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": apiKey,
-    },
+    headers,
     body: JSON.stringify({
       systemInstruction: {
         parts: [{ text: SYSTEM_PROMPT }],
@@ -57,17 +53,52 @@ async function generateWithGemini({ apiKey, model, userPrompt }) {
   });
 
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data?.error?.message || `Gemini HTTP ${res.status}`);
+  return { ok: res.ok, status: res.status, data };
+}
+
+async function generateWithGemini({ apiKey, model, userPrompt }) {
+  const isVertexExpressKey = apiKey.startsWith("AQ.");
+
+  const attempts = isVertexExpressKey
+    ? [
+        {
+          endpoint: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          headers: { "Content-Type": "application/json" },
+        },
+        {
+          endpoint: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+        },
+      ]
+    : [
+        {
+          endpoint: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+        },
+      ];
+
+  let lastError = "Falha desconhecida ao consultar o Gemini.";
+
+  for (const attempt of attempts) {
+    const result = await callGeminiEndpoint({ ...attempt, userPrompt });
+    if (result.ok) {
+      const text = (result.data?.candidates?.[0]?.content?.parts || [])
+        .map((p) => p.text || "")
+        .join("")
+        .trim();
+      if (!text) throw new Error("A IA retornou uma resposta vazia.");
+      return text;
+    }
+    lastError = result.data?.error?.message || `Gemini HTTP ${result.status}`;
   }
 
-  const text = (data?.candidates?.[0]?.content?.parts || [])
-    .map((p) => p.text || "")
-    .join("")
-    .trim();
-
-  if (!text) throw new Error("A IA retornou uma resposta vazia.");
-  return text;
+  throw new Error(lastError);
 }
 
 async function generateWithOpenAI({ apiKey, model, userPrompt }) {
